@@ -3,3 +3,4 @@ scipy
 pandas
 plotly
 pytest
+yfinance
