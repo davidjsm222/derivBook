@@ -105,7 +105,7 @@ def get_credit_spread(key: str) -> float:
     s = fred_latest(FRED_SPREAD[bucket])
     if not (0 < s <= 0.30):
         raise DataError(f"credit spread {s:.2%} for {key} looks wrong")
-    return s
+    return (s, bucket)
 
 def get_spot(key: str) -> tuple[float, pd.Timestamp]:
 
