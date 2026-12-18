@@ -14,12 +14,10 @@ export const copy = {
   loadExample: 'Load the example book',
   addUnd: 'Add an underlying',
   marketTitle: 'Market',
-  marketNote: 'Every price on this page comes from these inputs.',
-  pullLive: 'Pull live prices',
-  soon: 'Soon',
+  marketNote: 'Every price on this page comes from these inputs. Name each underlying by its ticker, then load live data to fill them in.',
   rate: 'Interest rate',
   rateHint: 'Yearly risk-free rate, used by every position',
-  undHeads: ['Underlying', 'Spot', 'Volatility, %', 'Dividend yield, %', 'Credit spread, bp'],
+  undHeads: ['Ticker', 'Spot', 'Volatility, %', 'Dividend yield, %', 'Credit spread, bp'],
   noUnds: 'No underlyings yet. Add each stock or index your positions are written on.',
   addUnderlying: 'Add underlying',
   positionsTitle: 'Positions',
@@ -82,6 +80,29 @@ export const copy = {
   loadingEngine: 'Loading the Python engine (first visit only)',
   loadingPandas: 'Loading pandas for the book (first time only)',
   stats: { value: 'Book value', positions: 'Positions', running: 'Scenarios running' },
+}
+
+// "Load live data" in the Market card, from design/derivBook Dashboard Mockup - Version 8 live market data.html
+export const liveCopy = {
+  load: 'Load live data',
+  loading: 'Loading live data…',
+  refresh: 'Refresh live data',
+  spotSource: 'Yahoo', // api/market.py names the other sources; every spot is a Yahoo price
+  rateLive: (src: string) => `${src}, live`,
+  edited: (was: string) => `Edited, live was ${was}`,
+  rateEdited: (was: string) => `Edited, live was ${was}%`,
+  noRate: 'No live rate, kept your number',
+  missed: (ticker: string) => `No live data for ${ticker}, kept your numbers`,
+  noTicker: 'Add a ticker to load it',
+  note: (at: string) =>
+    `Live data from ${at}. Prices come from Yahoo, about 15 minutes delayed; the rate and credit spreads from the St. Louis Fed. Type over any number to use your own.`,
+  failed: (why: string) => `Couldn’t load live data: ${why.replace(/[.\s]+$/, '')}. Your numbers are unchanged.`,
+  // Reasons for failed(), when the endpoint gives none
+  noKeys: 'name an underlying by its ticker first',
+  unreachable: 'the live data server didn’t answer',
+  slow: 'the live data server took too long to answer',
+  status: (code: number) => `the live data server answered ${code}`,
+  unreadable: 'the live data server’s answer couldn’t be read',
 }
 
 // The card at the bottom of the Book tab

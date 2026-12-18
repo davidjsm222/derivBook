@@ -51,13 +51,34 @@ export interface BookState {
   off: Record<string, boolean>
   custom: Custom[]
   nextId: number
+  liveData?: LiveData
 }
 
-// The live book the Book tab edits, and the snapshot the Exposure tab runs
+// The live book the Book tab edits, and the snapshot the Exposure tab runs.
+// liveData stays with the live book; the set book copies plain values only.
 export interface LiveBook {
   rate: string
   unds: Und[]
   positions: Pos[]
+  liveData?: LiveData
+}
+
+export type LiveField = 'spot' | 'vol' | 'q' | 'cs'
+
+// What the last "Load live data" filled, in the fields' own units, and where
+// each number came from, so the Market card can say so under each field
+export interface LiveData {
+  asof: string // ISO time of the oldest price
+  rate: string | null // null: no live rate came back, the field was kept
+  rateSrc: string
+  unds: Record<string, LiveUnd> // by underlying id
+  missed: Record<string, string> // by underlying id: the ticker it couldn't load, '' for a row with none
+}
+
+export interface LiveUnd {
+  ticker: string // the values belong to this ticker; rename the row and they no longer apply
+  vals: Partial<Record<LiveField, string>> // no cs when the endpoint had none: that field was kept
+  src: Partial<Record<LiveField, string>>
 }
 
 export interface SetBook {
@@ -114,6 +135,72 @@ function canonical(rate: string, unds: Und[], positions: Pos[]): string {
 export function sameBook(live: LiveBook, set: SetBook): boolean {
   return canonical(live.rate, live.unds, live.positions) === canonical(set.rate, set.underlyings, set.positions)
 }
+
+// ---------------------------------------------------------------- live data
+
+// GET /api/market (api/market.py): data.py's numbers, as decimals
+export interface LiveResponse {
+  asof: string | null
+  rate: number | null
+  rate_source: string
+  underlyings: Record<
+    string,
+    { spot: number; vol: number; vol_source: string; q: number; q_source: string; cs: number | null; cs_source: string }
+  >
+  errors: Record<string, string>
+}
+
+export function isLiveResponse(x: unknown): x is LiveResponse {
+  if (!x || typeof x !== 'object') return false
+  const r = x as Partial<LiveResponse>
+  return (
+    (r.rate === null || typeof r.rate === 'number') &&
+    typeof r.rate_source === 'string' &&
+    !!r.underlyings &&
+    typeof r.underlyings === 'object' &&
+    Object.values(r.underlyings).every(
+      (u) => u && typeof u.spot === 'number' && typeof u.vol === 'number' && typeof u.q === 'number' && (u.cs === null || typeof u.cs === 'number'),
+    ) &&
+    !!r.errors &&
+    typeof r.errors === 'object'
+  )
+}
+
+// The tickers to ask for: every named underlying, once
+export function liveKeys(unds: Und[]): string[] {
+  return [...new Set(unds.map((u) => u.name.trim().toUpperCase()).filter(Boolean))]
+}
+
+const pct2 = (x: number) => (x * 100).toFixed(2)
+
+// Fills the rate and every underlying the endpoint priced, converting to the
+// fields' units; rows it couldn't price, and a cs it had none for, keep the
+// user's numbers. Refreshing refills edited fields too.
+export function applyLive(
+  book: Pick<LiveBook, 'rate' | 'unds'>,
+  res: LiveResponse,
+  spotSrc: string,
+  loadedAt: string,
+): Pick<LiveBook, 'rate' | 'unds' | 'liveData'> {
+  const rate = res.rate === null ? null : pct2(res.rate)
+  const liveData: LiveData = { asof: res.asof ?? loadedAt, rate, rateSrc: res.rate_source, unds: {}, missed: {} }
+  const unds = book.unds.map((u) => {
+    const ticker = u.name.trim().toUpperCase()
+    const f = ticker ? res.underlyings[ticker] : undefined
+    if (!f) {
+      liveData.missed[u.id] = ticker
+      return u
+    }
+    const vals: LiveUnd['vals'] = { spot: f.spot.toFixed(2), vol: pct2(f.vol), q: pct2(f.q) }
+    if (f.cs !== null) vals.cs = String(Math.round(f.cs * 10000))
+    liveData.unds[u.id] = { ticker, vals, src: { spot: spotSrc, vol: f.vol_source, q: f.q_source, cs: f.cs_source } }
+    return { ...u, name: ticker, ...vals, touched: true }
+  })
+  return { rate: rate ?? book.rate, unds, liveData }
+}
+
+// Whether a field still holds the live number: by value, so 4.370 is 4.37
+export const sameNum = (a: string, b: string) => normNum(a) === normNum(b)
 
 // ---------------------------------------------------------------- market
 
@@ -481,7 +568,23 @@ export function validLive(x: unknown): boolean {
     Array.isArray(b.unds) &&
     Array.isArray(b.positions) &&
     b.unds.every((u) => u && typeof u.id === 'string' && typeof u.name === 'string') &&
-    b.positions.every((p) => p && typeof p.id === 'string' && typeof p.type === 'string' && typeof p.exp === 'number')
+    b.positions.every((p) => p && typeof p.id === 'string' && typeof p.type === 'string' && typeof p.exp === 'number') &&
+    (b.liveData === undefined || validLiveData(b.liveData))
+  )
+}
+
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object'
+
+function validLiveData(x: unknown): boolean {
+  if (!isObj(x)) return false
+  const d = x as Partial<LiveData>
+  return (
+    typeof d.asof === 'string' &&
+    (d.rate === null || typeof d.rate === 'string') &&
+    typeof d.rateSrc === 'string' &&
+    isObj(d.unds) &&
+    Object.values(d.unds).every((u) => isObj(u) && typeof u.ticker === 'string' && isObj(u.vals) && isObj(u.src)) &&
+    isObj(d.missed)
   )
 }
 

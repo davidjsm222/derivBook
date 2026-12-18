@@ -10,6 +10,7 @@
     "engine": "node scripts/copy-engine.mjs",
     "predev": "npm run engine",
     "dev": "vite",
+    "dev:live": "npm run engine && node scripts/dev-live.mjs",
     "prebuild": "npm run engine",
     "build": "tsc -b && vite build",
     "preview": "vite preview",

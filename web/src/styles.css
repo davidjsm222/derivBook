@@ -1563,16 +1563,70 @@ main.book {
   font-weight: 500;
   color: var(--hi);
 }
-.soon-chip {
+.live-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 0 8px 0 14px;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 18px 0 14px;
   border-radius: 999px;
-  border: 1px dashed rgba(var(--fg), 0.18);
-  color: var(--ink-4);
+  border: 1px solid rgba(var(--acc-rgb), 0.45);
+  background: rgba(var(--acc-rgb), 0.12);
+  color: var(--hi);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.live-btn:disabled {
+  cursor: progress;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--acc);
+}
+.live-dot.busy {
+  background: var(--ink-4);
+}
+.live-dot.on {
+  background: var(--gain);
+  box-shadow: 0 0 0 4px rgba(var(--gain-rgb), 0.18);
+}
+.live-note {
+  margin: -4px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(var(--acc-rgb), 0.07);
+  border: 1px solid rgba(var(--acc-rgb), 0.18);
   font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.live-note.bad {
+  background: rgba(var(--loss-rgb), 0.07);
+  border-color: rgba(var(--loss-rgb), 0.22);
+  color: var(--loss-ink);
+}
+/* Under each market field: its error, or where a live number came from */
+.cell-note {
+  min-height: 14px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink-4);
+}
+.cell-note.bad {
+  color: var(--loss-ink);
+}
+.cell-note.miss,
+.field-hint.miss {
+  color: var(--ink-3);
+}
+.cell-note.edited,
+.field-hint.edited {
+  color: var(--acc-ink);
 }
 .rate-row {
   display: flex;

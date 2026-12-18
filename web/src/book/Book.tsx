@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState } from 'react'
 import { useBookPricing } from '../engine/client.ts'
-import { copy, fmtAbs, setCard } from '../content/book.ts'
+import { copy, fmtAbs, liveCopy, setCard } from '../content/book.ts'
 import { priceError } from '../content/explorer.ts'
 import { useDebounced } from '../lib/useDebounced.ts'
 import LoadingStrip from '../components/LoadingStrip.tsx'
 import { bookStore, useBookStore } from '../state/bookStore.ts'
 import MarketCard from './MarketCard.tsx'
 import PositionsCard from './PositionsCard.tsx'
-import { bookView, sameBook, setBookIssue, type BookState } from './model.ts'
+import { applyLive, bookView, sameBook, setBookIssue, type BookState, type LiveResponse } from './model.ts'
 
 const RECOMPUTE_PAUSE_MS = 300
 
@@ -89,6 +89,10 @@ export default function Book() {
     bookStore.updateLive(out)
   }
 
+  // Applied to the book as it is when the answer arrives, so typing while it loads isn't lost
+  const fillLive = (res: LiveResponse) =>
+    bookStore.updateLive(applyLive(bookStore.get().live, res, liveCopy.spotSource, new Date().toISOString()))
+
   const empty = live.unds.length === 0 && live.positions.length === 0
   const addUnd = () =>
     updateLive({ unds: [...live.unds, { id: `u${nextId}`, name: '', spot: '', vol: '', q: '', cs: '', touched: false }], nextId: nextId + 1 })
@@ -160,7 +164,7 @@ export default function Book() {
         </div>
       )}
 
-      <MarketCard st={st} mk={view.mk} onChange={updateLive} onAddUnd={addUnd} showAllErrors={live.positions.length > 0} />
+      <MarketCard st={st} mk={view.mk} onChange={updateLive} onAddUnd={addUnd} onLive={fillLive} showAllErrors={live.positions.length > 0} />
       <PositionsCard st={st} mk={view.mk} rows={view.rows} report={report} onChange={updateLive} />
 
       {view.args && !outcome && <LoadingStrip status={status} book={bookStatus} />}
