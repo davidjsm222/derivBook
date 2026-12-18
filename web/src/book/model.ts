@@ -166,9 +166,13 @@ export function isLiveResponse(x: unknown): x is LiveResponse {
   )
 }
 
-// The tickers to ask for: every named underlying, once
+// A name the endpoint accepts as a key (api/market.py's own pattern), after trim and uppercase
+export const isTicker = (key: string) => /^[A-Z0-9.^=-]{1,12}$/.test(key)
+
+// The tickers to ask for: every name that's a ticker, once. One that isn't
+// would make the endpoint refuse the whole request; its row stays as typed.
 export function liveKeys(unds: Und[]): string[] {
-  return [...new Set(unds.map((u) => u.name.trim().toUpperCase()).filter(Boolean))]
+  return [...new Set(unds.map((u) => u.name.trim().toUpperCase()).filter(isTicker))]
 }
 
 const pct2 = (x: number) => (x * 100).toFixed(2)

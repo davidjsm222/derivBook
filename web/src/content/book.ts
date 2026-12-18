@@ -82,7 +82,7 @@ export const copy = {
   stats: { value: 'Book value', positions: 'Positions', running: 'Scenarios running' },
 }
 
-// "Load live data" in the Market card, from design/derivBook Dashboard Mockup - Version 8 live market data.html
+// "Load live data" in the Market card, from design/v8/Book8.html
 export const liveCopy = {
   load: 'Load live data',
   loading: 'Loading live data…',
@@ -93,9 +93,10 @@ export const liveCopy = {
   rateEdited: (was: string) => `Edited, live was ${was}%`,
   noRate: 'No live rate, kept your number',
   missed: (ticker: string) => `No live data for ${ticker}, kept your numbers`,
+  notTicker: 'Not a ticker, kept your numbers',
   noTicker: 'Add a ticker to load it',
   note: (at: string) =>
-    `Live data from ${at}. Prices come from Yahoo, about 15 minutes delayed; the rate and credit spreads from the St. Louis Fed. Type over any number to use your own.`,
+    `Live data from ${at}. Prices and the rate come from Yahoo, about 15 minutes delayed; credit spreads from the St. Louis Fed. Type over any number to use your own.`,
   failed: (why: string) => `Couldn’t load live data: ${why.replace(/[.\s]+$/, '')}. Your numbers are unchanged.`,
   // Reasons for failed(), when the endpoint gives none
   noKeys: 'name an underlying by its ticker first',

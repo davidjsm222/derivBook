@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { copy, liveCopy } from '../content/book.ts'
-import { isLiveResponse, liveKeys, sameNum, type BookState, type LiveData, type LiveResponse, type MarketRead, type Und } from './model.ts'
+import { isLiveResponse, isTicker, liveKeys, sameNum, type BookState, type LiveData, type LiveResponse, type MarketRead, type Und } from './model.ts'
 
 type CellKey = keyof Pick<Und, 'name' | 'spot' | 'vol' | 'q' | 'cs'>
 
@@ -51,7 +51,7 @@ function cellNote(u: Und, k: CellKey, err: string | undefined, ld: LiveData | un
   if (k === 'name') {
     const missed = ld.missed[u.id]
     if (typeof missed !== 'string' || missed !== ticker) return ['', '']
-    return [missed ? liveCopy.missed(missed) : liveCopy.noTicker, 'miss']
+    return [!missed ? liveCopy.noTicker : isTicker(missed) ? liveCopy.missed(missed) : liveCopy.notTicker, 'miss']
   }
   const lu = ld.unds[u.id]
   if (!lu || lu.ticker !== ticker) return ['', '']

@@ -100,7 +100,7 @@ def fred_latest(series_id: str) -> float:
     return float(vals.iloc[-1]) / 100
 
 
-def get_credit_spread(key: str) -> float:
+def get_credit_spread(key: str) -> tuple[float, str]:
     bucket = rating_bucket(get_coverage(key))
     s = fred_latest(FRED_SPREAD[bucket])
     if not (0 < s <= 0.30):
@@ -194,7 +194,7 @@ def build_market(keys: list[str], credit_override: dict[str, float] | None = Non
             credit_spreads[k] = credit_override[k]
         elif not YAHOO.get(k, k).startswith("^"):
             try:
-                credit_spreads[k] = get_credit_spread(k)
+                credit_spreads[k], _ = get_credit_spread(k)
             except DataError:
                 pass
 
@@ -208,7 +208,8 @@ if __name__ == "__main__":
 
     for k in ["AAPL", "F"]:
         cov = get_coverage(k)
-        print(f"{k}: coverage {cov:.1f}, bucket {rating_bucket(cov)}, spread {get_credit_spread(k):.2%}")
+        s, b = get_credit_spread(k)
+        print(f"{k}: coverage {cov:.1f}, bucket {b}, spread {s:.2%}")
 
     T = (date(2027, 3, 19) - date.today()).days / 365
     engine = float(Future("SPX", T).price(m))
