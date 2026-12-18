@@ -60,4 +60,26 @@ cd web && npm ci && npm run dev:live    # site + /api/market at http://localhost
 
 `npm run dev` runs the site without the endpoint, so "Load live data" will fail.
 
-Tests:
+Tests: `pytest` from the repo root. Live data on its own: `python scripts/data.py`.
+
+`requirements.txt` is what the endpoint needs, and it's what Vercel installs. `requirements-dev.txt` adds pytest and plotly for local work.
+
+## Conventions
+
+- Rates, vols, dividend yields and credit spreads are annual decimals: `0.04`, never `4`. The UI shows percent and basis points and converts at the edge.
+- Time is in years: 1 day = 1/365.
+- Underlying keys are exact strings, and case matters: `"SPX"`, `"AAPL"`.
+
+## Deploying
+
+Vercel builds from `main`. Pushing any other branch gives a preview link without touching the live site. `vercel.json` builds the site from `web/` and sets up the Python function.
+
+## Known limits
+
+- **One flat vol per underlying, no smile.** Every strike is priced at the same vol.
+- **One flat rate** for every maturity.
+- **Trailing dividend yield.** The futures market implies slightly more carry, so the engine's SPX future runs about 0.1% below ES over three months.
+- **Coarse credit ratings.** Coverage-based ratings can be thrown off by one bad year, and every company in a bucket gets the same spread.
+- **Yahoo data is unofficial and rate-limited.**
+
+David Smith
