@@ -167,8 +167,7 @@ button:disabled {
   border: 1px solid rgba(var(--fg), 0.07);
 }
 
-.views a,
-.views .soon {
+.views a {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -182,11 +181,6 @@ button:disabled {
 .views a[aria-current='page'] {
   background: var(--hi);
   color: var(--bg);
-}
-.views .soon {
-  gap: 8px;
-  padding: 0 14px 0 18px;
-  color: var(--ink-4);
 }
 .badge {
   font-size: 11px;
@@ -1639,6 +1633,10 @@ main.book {
 }
 .table-scroll {
   overflow-x: auto;
+  /* Room for the fields' 2px focus ring, which the overflow would clip at the
+     table's edge; the negative margin keeps everything where it was */
+  padding: 3px;
+  margin: -3px;
 }
 .und-table {
   min-width: 820px;
@@ -1953,8 +1951,7 @@ main.book {
     width: 100%;
     overflow-x: auto;
   }
-  .views a,
-  .views .soon {
+  .views a {
     padding: 0 14px;
   }
   .legend {

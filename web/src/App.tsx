@@ -71,9 +71,6 @@ export default function App() {
             <a href="#/exposure" aria-current={route === 'exposure' ? 'page' : undefined}>
               Exposure
             </a>
-            <span className="soon" aria-disabled="true">
-              Market making <span className="badge">Soon</span>
-            </span>
           </nav>
         </div>
       </header>
