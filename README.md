@@ -1,5 +1,7 @@
 # derivBook
 
+VIEW ON VERCEL: https://derivative-book.vercel.app/#/
+
 A small derivatives book priced from first principles. Build a book of options, futures and convertibles on real tickers, load live market data, then shock the book to see which positions move, by how much, and why.
 
 The pricing engine is plain Python. The site runs that same engine in your browser through Pyodide, so there's no pricing server.
